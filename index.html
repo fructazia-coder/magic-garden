@@ -16,6 +16,8 @@
   .kids{padding:9px 11px;border-radius:10px;background:#e9f0eb;font-size:13px;}
   .share{padding:10px 12px;border-left:3px solid #1f3a2e;background:#f0ebe0;font-size:13px;}
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 </head>
 <body>
 <div id="mg-live-bar" style="position:sticky;top:0;z-index:9999;background:#141c17;color:#eef1ec;border-bottom:1px solid #c9a66b;padding:10px 16px;font:13px/1.45 system-ui,-apple-system,sans-serif;">
@@ -189,7 +191,7 @@ function renderSec() {
   });
   const cur = H.sections.find(s => s.id === activeSec) || H.sections[0];
   const tgBlock = (cur.id === "team" && H.tgSnippets.length)
-    ? `<div class="kids"><b>Найдено строк в bot_tg.py:</b> ${H.tgSnippets.length}</div>`
+    ? `<div class="kids"><b>Найдено строк в консьержа:</b> ${H.tgSnippets.length}</div>`
     : "";
   document.getElementById("sec-out").innerHTML =
     `<div style="font-size:12px;opacity:.75;">Выбранная дата слота: ${fmtRu(selectedDate)}</div>` +
@@ -571,5 +573,36 @@ renderSec();
 </script>
 <!-- MG_FIX_ALL_END -->
 
+
+<section id="mg-quick-book" style="max-width:760px;margin:24px auto 40px;padding:18px;border:1px solid #c9a66b;border-radius:14px;background:#161e19;color:#eef1ec;font:14px/1.5 system-ui,-apple-system,sans-serif;">
+  <h3 style="margin:0 0 8px;font-size:17px;">Заявка консьержу · Эсто-Садок</h3>
+  <form id="mg-book-form" style="display:grid;gap:10px;">
+    <input id="mg-guest-info" type="text" placeholder="Имя, число гостей и желаемое время (например: Анна, 2 взрослых, к 20:00)" style="padding:10px 12px;border-radius:10px;border:1px solid #35463c;background:#101612;color:#eef1ec;font-size:14px;">
+    <button type="submit" style="padding:10px 14px;border-radius:10px;border:0;background:#c9a66b;color:#141815;font-weight:600;cursor:pointer;">Сформировать и скопировать заявку</button>
+    <div id="mg-book-status" style="font-size:13px;color:#9cc4ab;"></div>
+  </form>
+</section>
+<script>
+(function(){
+  var f = document.getElementById("mg-book-form");
+  if (!f) return;
+  f.addEventListener("submit", function(e){
+    e.preventDefault();
+    var info = (document.getElementById("mg-guest-info").value || "").trim();
+    var live = (document.getElementById("mg-live-text") || {}).textContent || "";
+    var msg = "Заявка в Magic Garden (Эсто-Садок)" + (info ? "\nГость: " + info : "") + (live ? "\nСрез: " + live : "");
+    var st = document.getElementById("mg-book-status");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(msg).then(function(){
+        st.textContent = "Текст заявки скопирован — отправьте его администратору удобным способом.";
+      }).catch(function(){
+        st.textContent = msg;
+      });
+    } else {
+      st.textContent = msg;
+    }
+  });
+})();
+</script>
 </body>
 </html>

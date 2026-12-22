@@ -1,0 +1,12 @@
+{
+  "name": "Magic Garden · Горный консьерж",
+  "short_name": "Magic Garden",
+  "description": "Эсто-Садок · 4 горы, баня на дровах и купель",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#121714",
+  "theme_color": "#121714",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
