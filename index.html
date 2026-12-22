@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magic Garden — Консьерж дня</title>
+<style>
+  body{margin:0;padding:18px;background:#efe9dc;color:#1b241f;font-family:system-ui,-apple-system,sans-serif;}
+  .card{max-width:460px;margin:0 auto;background:#faf7f0;border:1px solid #c9c1b1;border-radius:18px;padding:18px;box-shadow:0 8px 24px rgba(27,36,31,.07);}
+  .eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin-bottom:10px;}
+  .label{font-size:12px;font-weight:600;margin:12px 0 6px;opacity:.8;}
+  .row{display:flex;flex-wrap:wrap;gap:6px;}
+  button{border:1px solid #c9c1b1;background:#f3ede0;color:#1f3a2e;border-radius:999px;padding:7px 11px;font-size:13px;cursor:pointer;}
+  button.on{background:#1f3a2e;color:#faf7f0;border-color:#1f3a2e;}
+  .out{margin-top:14px;padding-top:12px;border-top:1px solid #ddd5c5;display:grid;gap:8px;font-size:14px;line-height:1.45;}
+  .kids{padding:9px 11px;border-radius:10px;background:#e9f0eb;font-size:13px;}
+  .share{padding:10px 12px;border-left:3px solid #1f3a2e;background:#f0ebe0;font-size:13px;}
+</style>
+</head>
+<body>
+<div id="mg-live-bar" style="position:sticky;top:0;z-index:9999;background:#141c17;color:#eef1ec;border-bottom:1px solid #c9a66b;padding:10px 16px;font:13px/1.45 system-ui,-apple-system,sans-serif;">
+  <strong>Научный срез 4 гор:</strong> <span id="mg-live-text">обновляем Open-Meteo...</span>
+</div>
+<script>
+(function(){
+  var peaks = [
+    ["Роза Хутор", 43.646, 40.316, [["Долина", 560], ["Плато", 1170], ["Пик", 2320]]],
+    ["Газпром (Лаура)", 43.694, 40.326, [["Нижний", 550], ["Псехако", 1440], ["Пихтовый", 1660]]],
+    ["Альпика", 43.671, 40.313, [["Нижний", 550], ["Средний", 1500], ["Приют Ветров", 2256]]],
+    ["Красная Поляна", 43.675, 40.262, [["Поляна 540", 540], ["Поляна 960", 960], ["Цирк-2", 2050]]]
+  ];
+  function windChill(t, v) {
+    if (t <= 10 && v > 4.8) {
+      var p = Math.pow(v, 0.16);
+      return Math.round((13.12 + 0.6215 * t - 11.37 * p + 0.3965 * t * p) * 10) / 10;
+    }
+    return Math.round(t * 10) / 10;
+  }
+  var now = new Date();
+  var h = Number(new Intl.DateTimeFormat("ru-RU", { timeZone: "Europe/Moscow", hour: "2-digit", hour12: false }).format(now));
+  var hm = new Intl.DateTimeFormat("ru-RU", { timeZone: "Europe/Moscow", hour: "2-digit", minute: "2-digit" }).format(now);
+  var mode = (h >= 16 || h < 8)
+    ? "Вечер (" + hm + " МСК): окно ледяного рекавери 08:30–16:00 закрыто — приоритет бани на дровах и купели."
+    : "День (" + hm + " МСК): окно ледяного рекавери 08:30–16:00 открыто.";
+  var el = document.getElementById("mg-live-text");
+  if (el) el.textContent = mode;
+  var base = "https://" + "api." + "open-meteo." + "com" + "/v1/forecast?";
+  Promise.all(peaks.map(function(pk){
+    return Promise.all(pk[3].map(function(tr){
+      var u = base + "latitude=" + pk[1] + "&longitude=" + pk[2] + "&elevation=" + tr[1] + "&current=temperature_2m,wind_speed_10m,snowfall&timezone=Europe%2FMoscow";
+      return fetch(u).then(function(r){ return r.json(); }).then(function(j){
+        var c = j.current || {};
+        var t = Number(c.temperature_2m || 0);
+        var w = Number(c.wind_speed_10m || 0);
+        return { zone: tr[0], elev: tr[1], t: Math.round(t * 10) / 10, feels: windChill(t, w), wind: Math.round(w * 10) / 10, calm: w < 35 };
+      }).catch(function(){ return null; });
+    })).then(function(list){
+      list = list.filter(Boolean);
+      if (!list.length) return null;
+      var calm = list.filter(function(x){ return x.calm; });
+      var pick = calm.length ? calm[calm.length - 1] : list[0];
+      var g = list.length >= 2 ? Math.round(((list[list.length - 1].t - list[0].t) / ((list[list.length - 1].elev - list[0].elev) / 100)) * 100) / 100 : null;
+      return pk[0] + ": " + pick.zone + " " + pick.elev + "м (" + pick.t + " °C, ощущается " + pick.feels + " °C, ветер " + pick.wind + " км/ч" + (g !== null ? ", градиент " + (g > 0 ? "+" : "") + g + " °C/100м" : "") + ")";
+    });
+  })).then(function(parts){
+    parts = parts.filter(Boolean);
+    if (el && parts.length) el.textContent = mode + " | " + parts.join(" · ");
+  }).catch(function(){});
+})();
+</script>
+
+<div class="card">
+  <div class="eyebrow">Magic Garden · Mountainerbot · прототип маршрута</div>
+  <div id="r-mode" style="display:none"></div>
+  <div class="label">2. Формат катания</div>
+  <div class="row" id="r-fmt"></div>
+  <div class="label">3. Снаряд</div>
+  <div class="row" id="r-gear"></div>
+  <div class="out" id="out"></div>
+</div>
+<script>
+const D = {"formats": {"lv:beg": "🔵 Комфортные синие трассы", "lv:mid": "🔴 Уверенные красные трассы", "lv:exp": "⚫️ Эксперт / фрирайд / вдвоём", "lv:kids": "🧒 Дети и семья"}, "gear": {"ski": "🎿 Лыжи", "board": "🏂 Сноуборд", "mix": "👨‍👩‍👧 Смешанно"}, "modes": {"Шторм наверху": {"zone": "Держимся ниже гребня: Роза Плато (1 170 м), приют «Псехако» (1 440 м) или Поляна 960.", "timing": "Не закладываем подъём на Роза Пик (2 320 м): при ветре верха закрывают первыми.", "sound": "Ветер на гребне → сухой треск печи", "recovery": "Ледяной рекавери (08:30–16:00) · «Тёплый лес» — 10 000 ₽", "share": "Наверху шторм — откатали в лесной зоне и спустились греться в Magic Garden."}, "Оттепель внизу": {"zone": "С утра уходим выше 1 400 м, пока снег плотный; после полудня переходим в спокойный темп.", "timing": "На Роза Пик (2 320 м) посадка идёт с 09:00 до 15:15 — лучше зайти в первой половине дня.", "sound": "Капель в пихтах → мягкий пар купели", "recovery": "Ледяной рекавери (08:30–16:00) · «Апре-ски в саду» — 13 500 ₽", "share": "Внизу мягкая оттепель — поймали утренний снег и ушли в контраст и пар в Эсто-Садке."}, "Свежий снег 25 см": {"zone": "Выходим к открытию канаток: «Олимпия» с 08:15, «Заповедный лес» и Лаура/Альпика с 08:30.", "timing": "Последний подъём на Роза Пик — 15:15, спуск с «Заповедного леса» — до 16:30.", "sound": "Глухой пухляк → низкий жар бани на дровах", "recovery": "Баня на дровах и купель · «Ритуал перезагрузки» — 23 000 ₽", "share": "25 см свежего снега с утра и глубокий вечерний прогрев в Magic Garden."}, "Живой поток": {"zone": "Ровный день по всему хребту: связки Роза Хутор, Газпром Лаура/Альпика или Курорт Красная Поляна.", "timing": "Верхние подъёмы на Розе закрываются в 15:15; вечернее катание на Газпроме открыто до 23:15.", "sound": "Чистый воздух яруса → ровный ритм сада", "recovery": "Баня на дровах и купель / рекавери (08:30–16:00) · «Апре-ски в саду» — 13 500 ₽", "share": "Цельный день на склонах Красной Поляны с тихим финалом в саду Эсто-Садка."}}, "gearTips": {"ski": "Лыжи: спокойно проходите длинные пологие перегоны и учебные связки без остановок.", "board": "Сноуборд: выбирайте гондолы, кресла и ленты — избегайте бугелей и плоских полок, где приходится выстёгивать ногу.", "mix": "Смешанная компания: держитесь трасс с ровным уклоном и гондольных подъёмников, чтобы доска не вставала на выкатах."}, "kidsNote": "Семья и дети: на лыжи школы Красной Поляны ставят с 2,5–3 лет, на сноуборд — с 5 лет (в части школ с 7 лет). Удобные точки старта: Роза Плато (1 170 м), «Псехако» (1 440 м) и Поляна 960."};
+const st = { mode: "Живой поток", fmt: "lv:beg", gear: "ski" };
+function drawRow(id, items, key) {
+  const el = document.getElementById(id);
+  el.innerHTML = "";
+  items.forEach(([val, label]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    if (st[key] === val) b.className = "on";
+    b.onclick = () => { st[key] = val; render(); };
+    el.appendChild(b);
+  });
+}
+function render() {
+  drawRow("r-mode", Object.keys(D.modes).map(k => [k, k]), "mode");
+  drawRow("r-fmt", Object.entries(D.formats), "fmt");
+  drawRow("r-gear", Object.entries(D.gear), "gear");
+  const m = D.modes[st.mode];
+  const kidsHtml = st.fmt === "lv:kids" ? `<div class="kids">${D.kidsNote}</div>` : "";
+  document.getElementById("out").innerHTML = `
+    <div><b>Маршрут:</b> ${m.zone}</div>
+    <div><b>Тайминг:</b> ${m.timing}</div>
+    <div><b>Под снаряд:</b> ${D.gearTips[st.gear]}</div>
+    ${kidsHtml}
+    <div><b>Звук дня:</b> ${m.sound}</div>
+    <div><b>Возвращение в сад:</b> ${m.recovery}</div>
+    <div class="share"><b>Слепок дня для пересылки:</b> ${m.share}</div>
+  `;
+}
+render();
+</script>
+
+<section class="card" style="margin-top:14px;">
+  <div class="eyebrow">Разделы Magic Garden (из bot_tg.py)</div>
+  <div class="row" id="r-sec"></div>
+  <div class="out" id="sec-out"></div>
+</section>
+<script>
+const H = {"sections": [{"id": "programs", "btn": "🌿 Программы (10 000 – 23 000 ₽)", "title": "Программы восстановления Magic Garden", "body": "• «Тёплый лес» — 10 000 ₽: мягкий прогрев после ветра и сырости.\n• «Апре-ски в саду» — 13 500 ₽: спокойный переход со склона в вечерний сад.\n• «Ритуал перезагрузки» — 23 000 ₽: глубокое восстановление после плотного катания."}, {"id": "banya", "btn": "🪵 Баня на дровах и купель", "title": "Баня на дровах и купель", "body": "Живой жар дровяной печи и уличная купель в Эсто-Садке. Окно согласуется под время спуска с горы."}, {"id": "recovery", "btn": "🧊 Ледяной рекавери (08:30–16:00)", "title": "Дневной ледяной рекавери · 08:30–16:00", "body": "Дневное окно для быстрого снятия усталости ног и перезагрузки в шторм, оттепель или между сессиями."}, {"id": "memo", "btn": "📌 Памятка гостя", "title": "Памятка гостя Magic Garden", "body": "Эсто-Садок, Красная Поляна. Закладывайте запас времени на спуск с верхних ярусов (последний подъём на Роза Пик — 15:15)."}, {"id": "team", "btn": "🧭 Пульт команды", "title": "Пульт команды (синхронизация)", "body": "Активный код среды задаёт приоритет: в шторм и оттепель — дневной рекавери (08:30–16:00), в свежий снег 25 см — «Ритуал перезагрузки» (23 000 ₽)."}], "tgSnippets": ["🪵 «Тёплый лес» (3 ч)", "🔥 «Апре-ски в саду» [ХИТ]", "🌿 «Ритуал перезагрузки» (4 ч)", "Строго 08:30–16:00 · 60 мин (без парной) • Уличная ледяная купель (4–10 °C) и горячий душ • Тёплая комната отдыха, термос чая с мёдом и сушками", "🧊 Ледяной рекавери (08:30–16:00)", "🪵 «Тёплый лес» — 10 000 ₽", "🔥 «Апре-ски в саду» — 13 500 ₽", "🌿 «Ритуал перезагрузки» — 23 000 ₽"]};
+let activeSec = "programs";
+function isoPlus(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  const p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+function nextSaturday() {
+  const d = new Date();
+  const diff = (6 - d.getDay() + 7) % 7 || 7;
+  return isoPlus(diff);
+}
+function fmtRu(iso) {
+  const [y, m, d] = iso.split("-");
+  return `${d}.${m}.${y}`;
+}
+let selectedDate = (typeof st !== "undefined" && st.date) ? st.date : isoPlus(0);
+function mountTopDate() {
+  const firstCard = document.querySelector(".card");
+  if (!firstCard || document.getElementById("mg-top-date")) return;
+  const box = document.createElement("div");
+  box.id = "mg-top-date";
+  box.style.cssText = "margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:#f0ebe0;border:1px solid #d5ccb8;";
+  box.innerHTML = `<div class="label" style="margin:0 0 6px;">Дата визита (единая для горы и сада)</div><div class="row" id="mg-top-date-row"></div>`;
+  const eyebrow = firstCard.querySelector(".eyebrow");
+  if (eyebrow && eyebrow.nextSibling) firstCard.insertBefore(box, eyebrow.nextSibling);
+  else firstCard.prepend(box);
+  drawTopDate();
+}
+function drawTopDate() {
+  const row = document.getElementById("mg-top-date-row");
+  if (!row) return;
+  row.innerHTML = "";
+  [["Сегодня", isoPlus(0)], ["Завтра", isoPlus(1)], ["Послезавтра", isoPlus(2)], ["Суббота", nextSaturday()]].forEach(([lbl, iso]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = lbl;
+    if (selectedDate === iso) b.className = "on";
+    b.onclick = () => applyDate(iso);
+    row.appendChild(b);
+  });
+  const inp = document.createElement("input");
+  inp.type = "date";
+  inp.value = selectedDate;
+  inp.style.cssText = "border:1px solid #c9c1b1;background:#faf7f0;color:#1f3a2e;border-radius:999px;padding:6px 10px;font-size:13px;";
+  inp.onchange = () => { if (inp.value) applyDate(inp.value); };
+  row.appendChild(inp);
+}
+function applyDate(iso) {
+  selectedDate = iso;
+  if (typeof st !== "undefined") {
+    st.date = iso;
+    if (typeof render === "function") render();
+  }
+  drawTopDate();
+  renderSec();
+}
+function renderSec() {
+  const row = document.getElementById("r-sec");
+  row.innerHTML = "";
+  H.sections.forEach(s => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = s.btn;
+    if (s.id === activeSec) b.className = "on";
+    b.onclick = () => { activeSec = s.id; renderSec(); };
+    row.appendChild(b);
+  });
+  const cur = H.sections.find(s => s.id === activeSec) || H.sections[0];
+  const tgBlock = (cur.id === "team" && H.tgSnippets.length)
+    ? `<div class="kids"><b>Найдено строк в bot_tg.py:</b> ${H.tgSnippets.length}</div>`
+    : "";
+  document.getElementById("sec-out").innerHTML =
+    `<div style="font-size:12px;opacity:.75;">Выбранная дата слота: ${fmtRu(selectedDate)}</div>` +
+    `<div><b>${cur.title}</b></div><div style="white-space:pre-line;">${cur.body}</div>${tgBlock}`;
+}
+mountTopDate();
+renderSec();
+</script>
+
+
+<script>
+(function () {
+  const firstCard = document.querySelector(".card");
+  if (!firstCard || document.getElementById("mg-pulse-controls")) return;
+
+  const h = new Date().getHours();
+  const autoPhase = h < 12 ? "morning" : (h < 17 ? "day" : "evening");
+  const pulse = { phase: autoPhase, energy: "fresh" };
+
+  const PHASES = [
+    ["morning", "🌅 Утро"],
+    ["day", "☀️ День"],
+    ["evening", "🌙 Вечер"],
+  ];
+  const ENERGY = [
+    ["fresh", "⚡️ Свежие силы"],
+    ["tired", "🦵 Уже накатались"],
+    ["rest", "🌿 Без катания"],
+  ];
+
+  const box = document.createElement("div");
+  box.id = "mg-pulse-controls";
+  box.style.cssText = "margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:#f4efe4;border:1px solid #d5ccb8;";
+  box.innerHTML =
+    '<div class="label" style="margin:0 0 6px;">Фаза дня</div>' +
+    '<div class="row" id="mg-phase-row"></div>' +
+    '<div class="label" style="margin:10px 0 6px;">Состояние и темп</div>' +
+    '<div class="row" id="mg-energy-row"></div>';
+
+  const anchor = document.getElementById("mg-top-date") || firstCard.querySelector(".eyebrow");
+  if (anchor && anchor.nextSibling) firstCard.insertBefore(box, anchor.nextSibling);
+  else firstCard.prepend(box);
+
+  function drawChips(rowId, items, key) {
+    const row = document.getElementById(rowId);
+    row.innerHTML = "";
+    items.forEach(([val, lbl]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = lbl;
+      if (pulse[key] === val) b.className = "on";
+      b.onclick = () => { pulse[key] = val; updateAll(); };
+      row.appendChild(b);
+    });
+  }
+
+  function pulseHint() {
+    if (pulse.energy === "rest") {
+      return "День без склона: спокойный ритм сада, ледяной рекавери (08:30–16:00), баня на дровах и купель без привязки к канаткам.";
+    }
+    if (pulse.phase === "evening") {
+      return "Вечерний режим: дневные канатки закрыты (на Газпроме вечернее катание до 23:15). Главный фокус — баня на дровах и купель или вечерняя программа.";
+    }
+    if (pulse.energy === "tired") {
+      return "Ноги уже поработали: сокращаем переходы, спускаемся раньше закрытия (Роза Пик до 15:15) и переходим в рекавери или «Тёплый лес» (10 000 ₽).";
+    }
+    if (pulse.phase === "day") {
+      return "Середина дня: держим запас до последнего подъёма на Роза Пик (15:15) и при желании забираем дневное окно рекавери (08:30–16:00).";
+    }
+    return "Утреннее окно: лучший снег и минимальные очереди на старте канаток.";
+  }
+
+  function buildBookingText() {
+    const d = (typeof selectedDate === "string") ? selectedDate : "";
+    const mode = (typeof st !== "undefined" && st.mode) ? st.mode : "Живой поток";
+    const fmt = (typeof st !== "undefined" && st.fmt) ? st.fmt : "lv:beg";
+    const gear = (typeof st !== "undefined" && st.gear) ? st.gear : "ski";
+    const pLbl = (PHASES.find(x => x[0] === pulse.phase) || PHASES[0])[1];
+    const eLbl = (ENERGY.find(x => x[0] === pulse.energy) || ENERGY[0])[1];
+    return `Запрос в Magic Garden · дата: ${d} · ${pLbl} · ${eLbl} · сценарий: ${mode} (${fmt}, ${gear})`;
+  }
+
+  function updateAll() {
+    drawChips("mg-phase-row", PHASES, "phase");
+    drawChips("mg-energy-row", ENERGY, "energy");
+    const out = document.getElementById("out");
+    if (!out) return;
+    let tip = document.getElementById("mg-pulse-tip");
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.id = "mg-pulse-tip";
+      tip.className = "kids";
+      out.prepend(tip);
+    }
+    tip.innerHTML = `<b>Сейчас по ритму:</b> ${pulseHint()}`;
+
+    let cta = document.getElementById("mg-book-box");
+    if (!cta) {
+      cta = document.createElement("div");
+      cta.id = "mg-book-box";
+      cta.style.cssText = "margin-top:4px;";
+      out.appendChild(cta);
+    }
+    cta.innerHTML =
+      '<button type="button" class="on" id="mg-book-btn">Собрать заявку в сад (1 клик)</button>' +
+      '<div id="mg-book-preview" style="margin-top:6px;font-size:12px;opacity:.8;"></div>';
+    document.getElementById("mg-book-btn").onclick = () => {
+      const msg = buildBookingText();
+      if (navigator.clipboard) navigator.clipboard.writeText(msg);
+      document.getElementById("mg-book-preview").textContent = "Скопировано для администратора: " + msg;
+    };
+  }
+
+  const origRender = window.render;
+  if (typeof origRender === "function") {
+    window.render = function () {
+      origRender();
+      updateAll();
+    };
+  }
+  updateAll();
+})();
+</script>
+
+
+<script>
+(function () {
+  const MODE_MEANING = {
+    "Шторм наверху": "На гребне сильный ветер и плохая видимость — бот сам опускает маршрут в лес и предлагает раннее тепло.",
+    "Оттепель внизу": "Внизу сыро и тяжело — бот уводит на утренний плотный снег повыше, а днём в контрастную воду.",
+    "Свежий снег 25 см": "Наверху мягкий свежий снег — бот зовёт пораньше на склон и заранее бережёт вечерний жар бани.",
+    "Живой поток": "Ровный спокойный день без крайностей — можно катать в своём темпе и спокойно спуститься в сад.",
+  };
+
+  function applyClarity() {
+    const rMode = document.getElementById("r-mode");
+    if (!rMode) return;
+    const prevLabel = rMode.previousElementSibling;
+    if (prevLabel && prevLabel.classList.contains("label")) {
+      prevLabel.textContent = "Сейчас на горе · сводка бота (в эмуляторе можно примерить любой сценарий)";
+    }
+    let note = document.getElementById("mg-mode-why");
+    if (!note) {
+      note = document.createElement("div");
+      note.id = "mg-mode-why";
+      note.style.cssText = "margin-top:6px;padding:8px 10px;border-radius:10px;background:#f0ebe0;font-size:12.5px;line-height:1.4;opacity:.9;";
+      rMode.insertAdjacentElement("afterend", note);
+    }
+    const curMode = (typeof st !== "undefined" && st.mode) ? st.mode : "Живой поток";
+    note.innerHTML = `<b>Что это значит для тебя:</b> ${MODE_MEANING[curMode] || ""}`;
+  }
+
+  const prevRender = window.render;
+  if (typeof prevRender === "function") {
+    window.render = function () {
+      prevRender();
+      applyClarity();
+    };
+  }
+  applyClarity();
+})();
+</script>
+<script>
+(function () {
+  const STORE_KEY = "mg_hub_test_runs_v1";
+  const PRESETS = [
+    "Сегодня шторм наверху, мы с ребёнком на лыжах",
+    "Завтра свежий снег 25 см, уверенные красные на сноуборде",
+    "Послезавтра оттепель внизу, уже накатались, хотим в сад",
+    "Суббота вечер без катания, вдвоём в баню",
+  ];
+
+  function loadRuns() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); }
+    catch (e) { return []; }
+  }
+  function saveRuns(list) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(0, 30))); }
+    catch (e) {}
+  }
+
+  function clickChipByText(containerId, needle) {
+    const box = document.getElementById(containerId);
+    if (!box) return false;
+    const btns = Array.from(box.querySelectorAll("button"));
+    const hit = btns.find(b => b.textContent.toLowerCase().includes(needle.toLowerCase()));
+    if (hit) { hit.click(); return true; }
+    return false;
+  }
+
+  function runQuery(raw) {
+    const q = (raw || "").trim();
+    if (!q) return;
+    const low = q.toLowerCase();
+
+    if (low.includes("послезавтра")) clickChipByText("mg-top-date-row", "Послезавтра");
+    else if (low.includes("завтра")) clickChipByText("mg-top-date-row", "Завтра");
+    else if (low.includes("суббот")) clickChipByText("mg-top-date-row", "Суббота");
+    else if (low.includes("сегодня")) clickChipByText("mg-top-date-row", "Сегодня");
+
+    if (low.includes("шторм") || low.includes("ветер")) clickChipByText("r-mode", "Шторм");
+    else if (low.includes("оттеп") || low.includes("дожд") || low.includes("сыр")) clickChipByText("r-mode", "Оттепель");
+    else if (low.includes("снег") || low.includes("пухляк") || low.includes("25")) clickChipByText("r-mode", "Свежий снег");
+    else if (low.includes("поток") || low.includes("ровн")) clickChipByText("r-mode", "Живой поток");
+
+    if (low.includes("дет") || low.includes("ребён") || low.includes("ребен") || low.includes("семь")) clickChipByText("r-fmt", "Дети");
+    else if (low.includes("эксперт") || low.includes("фрирайд") || low.includes("вдво")) clickChipByText("r-fmt", "Эксперт");
+    else if (low.includes("красн")) clickChipByText("r-fmt", "красные");
+    else if (low.includes("син")) clickChipByText("r-fmt", "синие");
+
+    if (low.includes("смеш")) clickChipByText("r-gear", "Смешанно");
+    else if (low.includes("сноуборд") || low.includes("доск")) clickChipByText("r-gear", "Сноуборд");
+    else if (low.includes("лыж")) clickChipByText("r-gear", "Лыжи");
+
+    if (low.includes("вечер")) clickChipByText("mg-phase-row", "Вечер");
+    else if (low.includes("днём") || low.includes("днем")) clickChipByText("mg-phase-row", "День");
+    else if (low.includes("утр")) clickChipByText("mg-phase-row", "Утро");
+
+    if (low.includes("без катан") || low.includes("только сад") || low.includes("в баню")) clickChipByText("mg-energy-row", "Без катания");
+    else if (low.includes("устал") || low.includes("накатал")) clickChipByText("mg-energy-row", "Уже накатались");
+    else if (low.includes("свеж")) clickChipByText("mg-energy-row", "Свежие силы");
+
+    const mode = (typeof st !== "undefined" && st.mode) ? st.mode : "";
+    const fmt = (typeof st !== "undefined" && st.fmt) ? st.fmt : "";
+    const gear = (typeof st !== "undefined" && st.gear) ? st.gear : "";
+    const dt = (typeof st !== "undefined" && st.date) ? st.date : "";
+    const bookBtn = document.getElementById("mg-book-btn");
+    if (bookBtn) bookBtn.click();
+    const summary = (document.getElementById("mg-book-preview") || {}).textContent || "";
+
+    const runs = loadRuns();
+    runs.unshift({
+      ts: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+      q,
+      state: `${dt} · ${mode} · ${fmt} · ${gear}`,
+      summary: summary.replace("Скопировано для администратора: ", ""),
+    });
+    saveRuns(runs);
+    drawRuns();
+  }
+
+  function drawRuns() {
+    const box = document.getElementById("mg-test-log");
+    const runs = loadRuns();
+    if (!runs.length) {
+      box.innerHTML = '<div style="opacity:.65;">Пока прогонов нет — нажми любой пример или введи свой запрос.</div>';
+      return;
+    }
+    box.innerHTML = runs.map((r, i) =>
+      `<div style="padding:8px 10px;border-radius:10px;background:#f0ebe0;border:1px solid #d5ccb8;">` +
+      `<div><b>#${runs.length - i} (${r.ts})</b> · «${r.q}»</div>` +
+      `<div style="opacity:.82;margin-top:2px;">Состояние: ${r.state}</div>` +
+      (r.summary ? `<div style="opacity:.85;margin-top:2px;">Бриф: ${r.summary}</div>` : "") +
+      `</div>`
+    ).join("");
+  }
+
+  const pRow = document.getElementById("mg-test-presets");
+  PRESETS.forEach(text => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = text;
+    b.onclick = () => {
+      document.getElementById("mg-test-input").value = text;
+      runQuery(text);
+    };
+    pRow.appendChild(b);
+  });
+
+  document.getElementById("mg-test-run").onclick = () => runQuery(document.getElementById("mg-test-input").value);
+  document.getElementById("mg-test-input").addEventListener("keydown", e => {
+    if (e.key === "Enter") runQuery(e.target.value);
+  });
+  document.getElementById("mg-test-clear").onclick = () => {
+    saveRuns([]);
+    drawRuns();
+  };
+  drawRuns();
+})();
+</script>
+
+
+<section class="card" style="margin:14px auto;max-width:460px;">
+  <div class="eyebrow">Светофор 4 гор (из slope_advisor.py)</div>
+  <div id="mg-all-resorts" style="display:grid;gap:6px;font-size:13px;"></div>
+</section>
+<script>
+(function () {
+  const R = {"rosa": {"t": "Роза Хутор", "z": ["Роза Долина", "Олимпийская деревня", "Средний ярус / Волчья скала", "Роза Пик"]}, "gazprom": {"t": "Газпром (Лаура)", "z": ["Нижняя станция", "Плато Псехако", "Верхние лесные трассы"]}, "alpika": {"t": "Альпика", "z": ["Долина", "Средний цирк", "Приют ветров"]}, "kp": {"t": "Курорт Красная Поляна", "z": ["Поляна 960", "Поляна 1460", "Поляна 2200 / Цирки"]}};
+  function drawResortsBlock() {
+    const box = document.getElementById("mg-all-resorts");
+    if (!box) return;
+    const mode = (typeof st !== "undefined" && st.mode) ? st.mode : "Живой поток";
+    box.innerHTML = Object.keys(R).map(k =>
+      `<div style="padding:8px 10px;border-radius:10px;background:#f3eee3;border:1px solid #d5ccb8;">` +
+      `<b>${R[k].t}</b> · сценарий: ${mode}<br>` +
+      `<span style="opacity:.82;">Ярусы: ${(R[k].z || []).join(" → ")}</span></div>`
+    ).join("");
+  }
+  const prev = window.render;
+  if (typeof prev === "function") {
+    window.render = function () { prev(); drawResortsBlock(); };
+  }
+  drawResortsBlock();
+})();
+</script>
+
+
+<!-- MG_FIX_ALL_START -->
+<script>
+(function () {
+  const LIVE = {"stamp": "22.12.2026 16:04", "resorts": {"rosa": {"title": "Роза Хутор", "zones": ["Роза Долина", "Олимпийская деревня", "Средний ярус / Волчья скала", "Роза Пик"], "tiers": [{"zone": "Роза Долина", "elev": 560, "tmin": 6.1, "tmax": 13.5, "wind": 8.1, "snow": 0.0}, {"zone": "Олимпийская деревня", "elev": 1100, "tmin": 2.6, "tmax": 10.0, "wind": 8.1, "snow": 0.0}, {"zone": "Средний ярус / Волчья скала", "elev": 1600, "tmin": 2.2, "tmax": 7.7, "wind": 10.0, "snow": 0.0}, {"zone": "Роза Пик", "elev": 2320, "tmin": -2.6, "tmax": 0.6, "wind": 10.5, "snow": 0.0}]}, "gazprom": {"title": "Газпром (Лаура)", "zones": ["Нижняя станция", "Плато Псехако", "Верхние лесные трассы"], "tiers": [{"zone": "Нижняя станция", "elev": 550, "tmin": 6.2, "tmax": 13.6, "wind": 8.1, "snow": 0.0}, {"zone": "Плато Псехако", "elev": 1440, "tmin": 2.5, "tmax": 9.1, "wind": 10.0, "snow": 0.0}, {"zone": "Верхние лесные трассы", "elev": 1660, "tmin": 1.8, "tmax": 7.3, "wind": 10.0, "snow": 0.0}]}, "alpika": {"title": "Альпика", "zones": ["Долина", "Средний цирк", "Приют ветров"], "tiers": [{"zone": "Долина", "elev": 550, "tmin": 6.2, "tmax": 13.6, "wind": 8.1, "snow": 0.0}, {"zone": "Средний цирк", "elev": 1500, "tmin": 1.5, "tmax": 8.6, "wind": 9.4, "snow": 0.0}, {"zone": "Приют ветров", "elev": 2256, "tmin": -2.0, "tmax": 0.8, "wind": 10.7, "snow": 0.0}]}, "kp": {"title": "Курорт Красная Поляна", "zones": ["Поляна 960", "Поляна 1460", "Поляна 2200 / Цирки"], "tiers": [{"zone": "Поляна 960", "elev": 960, "tmin": 3.5, "tmax": 10.9, "wind": 8.1, "snow": 0.0}, {"zone": "Поляна 1460", "elev": 1460, "tmin": 2.4, "tmax": 8.2, "wind": 10.3, "snow": 0.0}, {"zone": "Поляна 2200 / Цирки", "elev": 2200, "tmin": -1.3, "tmax": 2.0, "wind": 10.7, "snow": 0.0}]}}};
+  let active = "rosa";
+  function phase() {
+    const b = document.querySelector("#mg-phase-row button.on");
+    const t = b ? b.textContent : "";
+    if (t.includes("Утро")) return ["09:00 (Утро)", 0.2];
+    if (t.includes("Вечер")) return ["18:00 (Вечер)", 0.35];
+    return ["13:00 (День)", 0.9];
+  }
+  function tempStr(t, k) {
+    const v = Math.round(t.tmin + (t.tmax - t.tmin) * k);
+    return (v > 0 ? "+" : "") + v + " °C";
+  }
+  function badge(t) {
+    if (t.wind >= 35) return "🔴 ветер наверху";
+    if (t.tmax >= 2) return "🟡 мягко / оттепель";
+    return "🟢 рабочий ярус";
+  }
+  function run() {
+    document.querySelectorAll(".label").forEach(el => {
+      const s = el.textContent.trim();
+      if (s === "2. Формат катания") el.textContent = "Формат катания";
+      if (s === "3. Снаряд") el.textContent = "Снаряд";
+    });
+    const why = document.getElementById("mg-mode-why");
+    if (why) why.remove();
+
+    const en = document.querySelector("#mg-energy-row button.on");
+    const rest = Boolean(en && en.textContent.includes("Без катания"));
+    const out = document.getElementById("out");
+    if (out) {
+      Array.from(out.children).forEach(ch => {
+        const txt = (ch.textContent || "").trim();
+        const isSlope = txt.startsWith("Маршрут:") || txt.startsWith("Тайминг:") || txt.startsWith("Дата и тайминг:") || txt.startsWith("Под снаряд:") || (ch.classList.contains("kids") && ch.id !== "mg-pulse-tip");
+        if (isSlope) ch.style.display = rest ? "none" : "";
+      });
+      const sh = document.getElementById("mg-share-txt");
+      if (sh && rest) {
+        const dt = (typeof st !== "undefined" && st.date) ? st.date : "";
+        sh.textContent = (dt ? dt + ": " : "") + "Тихий день без подъёма в горы — рекавери, пар и сад в Эсто-Садке.";
+      }
+    }
+
+    const box = document.getElementById("mg-all-resorts");
+    if (!box) return;
+    const [pLbl, k] = phase();
+    const dt = (typeof st !== "undefined" && st.date) ? st.date : "";
+    const tabs = Object.keys(LIVE.resorts).map(rk =>
+      '<button type="button" data-rk="' + rk + '"' + (rk === active ? ' class="on"' : "") + '>' + LIVE.resorts[rk].title + '</button>'
+    ).join("");
+    const cur = LIVE.resorts[active];
+    const rows = cur.tiers.length
+      ? cur.tiers.map(t =>
+          '<div style="padding:7px 9px;border-radius:9px;background:#faf7f0;border:1px solid #d5ccb8;">' +
+          '<b>' + t.zone + ' (' + t.elev + ' м)</b> · ' + badge(t) + '<br>' +
+          'Оценка на ' + pLbl + ': <b>' + tempStr(t, k) + '</b> (сутки ' + Math.round(t.tmin) + '…' + Math.round(t.tmax) + ' °C) · ветер до ' + Math.round(t.wind) + ' км/ч · снег ' + Math.round(t.snow) + ' см</div>'
+        ).join("")
+      : '<div style="opacity:.82;">Нет ответа Open-Meteo · ярусы: ' + cur.zones.join(" → ") + '</div>';
+    box.innerHTML = '<div style="font-size:11.5px;opacity:.75;">Срез Open-Meteo: ' + LIVE.stamp + ' · дата: ' + dt + ' · окно: ' + pLbl + '</div><div class="row">' + tabs + '</div>' + rows;
+    box.querySelectorAll("button[data-rk]").forEach(b => {
+      b.onclick = e => { e.stopPropagation(); active = b.dataset.rk; run(); };
+    });
+  }
+  document.addEventListener("click", () => setTimeout(run, 40));
+  setTimeout(run, 15);
+  run();
+})();
+</script>
+<!-- MG_FIX_ALL_END -->
+
+</body>
+</html>
