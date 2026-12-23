@@ -17,6 +17,7 @@
   .share{padding:10px 12px;border-left:3px solid #1f3a2e;background:#f0ebe0;font-size:13px;}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -26,10 +27,10 @@
 <script>
 (function(){
   var peaks = [
-    ["Роза Хутор", 43.646, 40.316, [["Долина", 560], ["Плато", 1170], ["Пик", 2320]]],
-    ["Газпром (Лаура)", 43.694, 40.326, [["Нижний", 550], ["Псехако", 1440], ["Пихтовый", 1660]]],
-    ["Альпика", 43.671, 40.313, [["Нижний", 550], ["Средний", 1500], ["Приют Ветров", 2256]]],
-    ["Красная Поляна", 43.675, 40.262, [["Поляна 540", 540], ["Поляна 960", 960], ["Цирк-2", 2050]]]
+    ["Роза Хутор", 43.646, 40.316, [["Роза Долина", 560], ["Олимпийская деревня", 1100], ["Средний ярус", 1600], ["Роза Пик", 2320]]],
+    ["Газпром (Лаура)", 43.694, 40.326, [["Нижняя станция", 550], ["Плато Псехако", 1440], ["Верхние лесные трассы", 1660]]],
+    ["Альпика", 43.671, 40.313, [["Долина", 550], ["Средний цирк", 1500], ["Приют ветров", 2256]]],
+    ["Курорт Красная Поляна", 43.675, 40.262, [["Поляна 540", 540], ["Поляна 960", 960], ["Поляна 1460", 1460], ["Поляна 2200 / Цирки", 2200]]]
   ];
   function windChill(t, v) {
     if (t <= 10 && v > 4.8) {
@@ -120,7 +121,7 @@ render();
   <div class="out" id="sec-out"></div>
 </section>
 <script>
-const H = {"sections": [{"id": "programs", "btn": "🌿 Программы (10 000 – 23 000 ₽)", "title": "Программы восстановления Magic Garden", "body": "• «Тёплый лес» — 10 000 ₽: мягкий прогрев после ветра и сырости.\n• «Апре-ски в саду» — 13 500 ₽: спокойный переход со склона в вечерний сад.\n• «Ритуал перезагрузки» — 23 000 ₽: глубокое восстановление после плотного катания."}, {"id": "banya", "btn": "🪵 Баня на дровах и купель", "title": "Баня на дровах и купель", "body": "Живой жар дровяной печи и уличная купель в Эсто-Садке. Окно согласуется под время спуска с горы."}, {"id": "recovery", "btn": "🧊 Ледяной рекавери (08:30–16:00)", "title": "Дневной ледяной рекавери · 08:30–16:00", "body": "Дневное окно для быстрого снятия усталости ног и перезагрузки в шторм, оттепель или между сессиями."}, {"id": "memo", "btn": "📌 Памятка гостя", "title": "Памятка гостя Magic Garden", "body": "Эсто-Садок, Красная Поляна. Закладывайте запас времени на спуск с верхних ярусов (последний подъём на Роза Пик — 15:15)."}, {"id": "team", "btn": "🧭 Пульт команды", "title": "Пульт команды (синхронизация)", "body": "Активный код среды задаёт приоритет: в шторм и оттепель — дневной рекавери (08:30–16:00), в свежий снег 25 см — «Ритуал перезагрузки» (23 000 ₽)."}], "tgSnippets": ["🪵 «Тёплый лес» (3 ч)", "🔥 «Апре-ски в саду» [ХИТ]", "🌿 «Ритуал перезагрузки» (4 ч)", "Строго 08:30–16:00 · 60 мин (без парной) • Уличная ледяная купель (4–10 °C) и горячий душ • Тёплая комната отдыха, термос чая с мёдом и сушками", "🧊 Ледяной рекавери (08:30–16:00)", "🪵 «Тёплый лес» — 10 000 ₽", "🔥 «Апре-ски в саду» — 13 500 ₽", "🌿 «Ритуал перезагрузки» — 23 000 ₽"]};
+const H = {"sections": [{"id": "programs", "btn": "🌿 Программы (10 000 – 23 000 ₽)", "title": "Программы восстановления Magic Garden", "body": "• «Тёплый лес» (3 ч) — 10 000 ₽: мягкий прогрев после ветра и сырости.\n• «Апре-ски в саду» [ХИТ] — 13 500 ₽: спокойный переход со склона в вечерний сад.\n• «Ритуал перезагрузки» (4 ч) — 23 000 ₽: глубокое восстановление после плотного катания."}, {"id": "banya", "btn": "🪵 Баня на дровах и купель", "title": "Баня на дровах и купель", "body": "Живой жар дровяной печи и уличная купель в Эсто-Садке. Окно согласуется под время спуска с горы."}, {"id": "recovery", "btn": "🧊 Ледяной рекавери (08:30–16:00)", "title": "Дневной ледяной рекавери · 08:30–16:00", "body": "Строго 08:30–16:00 · 60 мин (без парной) · уличная ледяная купель (4–10 °C), горячий душ, тёплая комната отдыха и чай с мёдом и сушками."}, {"id": "memo", "btn": "📌 Памятка гостя", "title": "Памятка гостя Magic Garden", "body": "Эсто-Садок, Красная Поляна. Закладывайте запас времени на спуск с верхних ярусов (последний подъём на Роза Пик — 15:15)."}, {"id": "team", "btn": "🧭 Пульт команды", "title": "Пульт команды (синхронизация)", "body": "Активный код среды задаёт приоритет: в шторм и оттепель — дневной рекавери (08:30–16:00), в свежий снег 25 см — «Ритуал перезагрузки» (23 000 ₽)."}], "tgSnippets": ["🪵 «Тёплый лес» (3 ч)", "🔥 «Апре-ски в саду» [ХИТ]", "🌿 «Ритуал перезагрузки» (4 ч)", "Строго 08:30–16:00 · 60 мин (без парной) • Уличная ледяная купель (4–10 °C) и горячий душ • Тёплая комната отдыха, термос чая с мёдом и сушками", "🧊 Ледяной рекавери (08:30–16:00)", "🪵 «Тёплый лес» — 10 000 ₽", "🔥 «Апре-ски в саду» — 13 500 ₽", "🌿 «Ритуал перезагрузки» — 23 000 ₽"]};
 let activeSec = "programs";
 function isoPlus(days) {
   const d = new Date();
@@ -503,7 +504,7 @@ renderSec();
 <!-- MG_FIX_ALL_START -->
 <script>
 (function () {
-  const LIVE = {"stamp": "22.12.2026 16:04", "resorts": {"rosa": {"title": "Роза Хутор", "zones": ["Роза Долина", "Олимпийская деревня", "Средний ярус / Волчья скала", "Роза Пик"], "tiers": [{"zone": "Роза Долина", "elev": 560, "tmin": 6.1, "tmax": 13.5, "wind": 8.1, "snow": 0.0}, {"zone": "Олимпийская деревня", "elev": 1100, "tmin": 2.6, "tmax": 10.0, "wind": 8.1, "snow": 0.0}, {"zone": "Средний ярус / Волчья скала", "elev": 1600, "tmin": 2.2, "tmax": 7.7, "wind": 10.0, "snow": 0.0}, {"zone": "Роза Пик", "elev": 2320, "tmin": -2.6, "tmax": 0.6, "wind": 10.5, "snow": 0.0}]}, "gazprom": {"title": "Газпром (Лаура)", "zones": ["Нижняя станция", "Плато Псехако", "Верхние лесные трассы"], "tiers": [{"zone": "Нижняя станция", "elev": 550, "tmin": 6.2, "tmax": 13.6, "wind": 8.1, "snow": 0.0}, {"zone": "Плато Псехако", "elev": 1440, "tmin": 2.5, "tmax": 9.1, "wind": 10.0, "snow": 0.0}, {"zone": "Верхние лесные трассы", "elev": 1660, "tmin": 1.8, "tmax": 7.3, "wind": 10.0, "snow": 0.0}]}, "alpika": {"title": "Альпика", "zones": ["Долина", "Средний цирк", "Приют ветров"], "tiers": [{"zone": "Долина", "elev": 550, "tmin": 6.2, "tmax": 13.6, "wind": 8.1, "snow": 0.0}, {"zone": "Средний цирк", "elev": 1500, "tmin": 1.5, "tmax": 8.6, "wind": 9.4, "snow": 0.0}, {"zone": "Приют ветров", "elev": 2256, "tmin": -2.0, "tmax": 0.8, "wind": 10.7, "snow": 0.0}]}, "kp": {"title": "Курорт Красная Поляна", "zones": ["Поляна 960", "Поляна 1460", "Поляна 2200 / Цирки"], "tiers": [{"zone": "Поляна 960", "elev": 960, "tmin": 3.5, "tmax": 10.9, "wind": 8.1, "snow": 0.0}, {"zone": "Поляна 1460", "elev": 1460, "tmin": 2.4, "tmax": 8.2, "wind": 10.3, "snow": 0.0}, {"zone": "Поляна 2200 / Цирки", "elev": 2200, "tmin": -1.3, "tmax": 2.0, "wind": 10.7, "snow": 0.0}]}}};
+  const LIVE = {"stamp": "22.12.2026 16:04", "resorts": {"rosa": {"title": "Роза Хутор", "zones": ["Роза Долина", "Олимпийская деревня", "Средний ярус / Волчья скала", "Роза Пик"], "tiers": [{"zone": "Роза Долина", "elev": 560, "tmin": 6.1, "tmax": 13.5, "wind": 8.1, "snow": 0.0}, {"zone": "Олимпийская деревня", "elev": 1100, "tmin": 2.6, "tmax": 10.0, "wind": 8.1, "snow": 0.0}, {"zone": "Средний ярус / Волчья скала", "elev": 1600, "tmin": 2.2, "tmax": 7.7, "wind": 10.0, "snow": 0.0}, {"zone": "Роза Пик", "elev": 2320, "tmin": -2.6, "tmax": 0.6, "wind": 10.5, "snow": 0.0}]}, "gazprom": {"title": "Газпром (Лаура)", "zones": ["Нижняя станция", "Плато Псехако", "Верхние лесные трассы"], "tiers": [{"zone": "Нижняя станция", "elev": 550, "tmin": 6.2, "tmax": 13.6, "wind": 8.1, "snow": 0.0}, {"zone": "Плато Псехако", "elev": 1440, "tmin": 2.5, "tmax": 9.1, "wind": 10.0, "snow": 0.0}, {"zone": "Верхние лесные трассы", "elev": 1660, "tmin": 1.8, "tmax": 7.3, "wind": 10.0, "snow": 0.0}]}, "alpika": {"title": "Альпика", "zones": ["Долина", "Средний цирк", "Приют ветров"], "tiers": [{"zone": "Долина", "elev": 550, "tmin": 6.2, "tmax": 13.6, "wind": 8.1, "snow": 0.0}, {"zone": "Средний цирк", "elev": 1500, "tmin": 1.5, "tmax": 8.6, "wind": 9.4, "snow": 0.0}, {"zone": "Приют ветров", "elev": 2256, "tmin": -2.0, "tmax": 0.8, "wind": 10.7, "snow": 0.0}]}, "kp": {"title": "Курорт Красная Поляна", "zones": ["Поляна 540", "Поляна 960", "Поляна 1460", "Поляна 2200 / Цирки"], "tiers": [{"zone": "Поляна 540", "elev": 540, "tmin": 6.2, "tmax": 13.6, "wind": 8.1, "snow": 0.0}, {"zone": "Поляна 960", "elev": 960, "tmin": 3.5, "tmax": 10.9, "wind": 8.1, "snow": 0.0}, {"zone": "Поляна 1460", "elev": 1460, "tmin": 2.4, "tmax": 8.2, "wind": 10.3, "snow": 0.0}, {"zone": "Поляна 2200 / Цирки", "elev": 2200, "tmin": -1.3, "tmax": 2.0, "wind": 10.7, "snow": 0.0}]}}};
   let active = "rosa";
   function phase() {
     const b = document.querySelector("#mg-phase-row button.on");
@@ -531,7 +532,7 @@ renderSec();
     if (why) why.remove();
 
     const en = document.querySelector("#mg-energy-row button.on");
-    const rest = Boolean(en && en.textContent.includes("Без катания"));
+    const rest = Boolean(en && (en.dataset.energy === "rest" || en.dataset.rest === "1" || /Без катания|\brest\b/i.test(en.textContent || "")));
     const out = document.getElementById("out");
     if (out) {
       Array.from(out.children).forEach(ch => {
@@ -561,7 +562,7 @@ renderSec();
           'Оценка на ' + pLbl + ': <b>' + tempStr(t, k) + '</b> (сутки ' + Math.round(t.tmin) + '…' + Math.round(t.tmax) + ' °C) · ветер до ' + Math.round(t.wind) + ' км/ч · снег ' + Math.round(t.snow) + ' см</div>'
         ).join("")
       : '<div style="opacity:.82;">Нет ответа Open-Meteo · ярусы: ' + cur.zones.join(" → ") + '</div>';
-    box.innerHTML = '<div style="font-size:11.5px;opacity:.75;">Срез Open-Meteo: ' + LIVE.stamp + ' · дата: ' + dt + ' · окно: ' + pLbl + '</div><div class="row">' + tabs + '</div>' + rows;
+    box.innerHTML = '<div style="font-size:11.5px;opacity:.75;">Резервный срез от  ' + LIVE.stamp + ' · дата: ' + dt + ' · окно: ' + pLbl + '</div><div class="row">' + tabs + '</div>' + rows;
     box.querySelectorAll("button[data-rk]").forEach(b => {
       b.onclick = e => { e.stopPropagation(); active = b.dataset.rk; run(); };
     });
@@ -574,6 +575,78 @@ renderSec();
 <!-- MG_FIX_ALL_END -->
 
 
+<section id="mg-altitude-ritual" style="max-width:760px;margin:20px auto;padding:18px;border:1px solid #35463c;border-radius:16px;background:#161e19;color:#eef1ec;font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;">
+<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+<strong id="mg-elev-title">Профиль склона · Роза Хутор · 560 → 2320 м</strong>
+<div><button type="button" data-mg-el="ice">Лёд · 08:30–16:00</button> <button type="button" data-mg-el="heat">Жар · вечер</button></div>
+</div>
+<svg id="mg-slope-svg" viewBox="0 0 680 200" style="width:100%;display:block;border-radius:12px;background:#101612;margin-bottom:10px;"></svg>
+<input id="mg-elev-range" type="range" min="560" max="2320" step="10" value="1100" style="width:100%;accent-color:#c9a66b;">
+<div id="mg-elev-readout" style="margin-top:8px;"></div>
+<div id="mg-start-card" style="margin-top:8px;padding:10px;border-radius:10px;background:#101612;font-size:12.5px;"></div>
+<div id="mg-slope-bands" style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px;font-size:12px;"></div>
+<div id="mg-el-note" style="margin-top:8px;color:#c9a66b;"></div>
+<div style="margin-top:8px;font-size:11.5px;opacity:.72;">Справочный ориентир. Экстренная связь: 112 · +7 928 294 17 12.</div>
+</section>
+<script>
+(function(){
+if(!window.__mgFC&&window.fetch){
+  var f0=window.fetch.bind(window);
+  window.__mgFC=1;
+  window.fetch=function(u,i){
+    var url=typeof u==="string"?u:(u&&u.url)||"";
+    if(url.indexOf("open-meteo")!==-1){
+      if(url.indexOf("cell_selection=")===-1)url+=(url.indexOf("?")===-1?"?":"&")+"cell_selection=land";
+      var k="mg_om_"+url;
+      try{var c=JSON.parse(localStorage.getItem(k)||"null");if(c&&Date.now()-c.t<9e5)return Promise.resolve(new Response(c.b,{status:200,headers:{"Content-Type":"application/json"}}));}catch(_){}
+      return f0(url,i).then(function(r){if(r&&r.ok)r.clone().text().then(function(b){try{localStorage.setItem(k,JSON.stringify({t:Date.now(),b:b}));}catch(_){}}).catch(function(){});return r;});
+    }
+    return f0(u,i);
+  };
+}
+var D={
+  rosa:{t:"Роза Хутор",run:"Трасса «Панорама» — 5 355 м",st:"Старт: Роза Долина (560 м) · гондола «Олимпия» · парковки у нижней станции",ts:[["Роза Долина",560,6.1,13.5,8.1,0,1,"база"],["Олимпийская деревня",1100,2.6,10.0,8.1,2600,1,"плато · 9–13°"],["Средний ярус",1600,2.2,7.7,10.0,1900,0,"красные · 15–19°"],["Роза Пик",2320,-2.6,0.6,10.5,2100,0,"гребень · 19–26°"]]},
+  gazprom:{t:"Газпром (Лаура)",run:"Лаура + Альпика: 38,8 км трасс",st:"Старт: ул. Ачипсинская (550 м) · отдельная парковка (не путать с Альпикой)",ts:[["Нижняя станция",550,6.2,13.6,8.1,0,1,"база"],["Плато Псехако",1440,2.5,9.1,10.0,4900,1,"плато · 7–12°"],["Верхний лес",1660,1.8,7.3,10.0,1400,1,"лес · 9–14°"]]},
+  alpika:{t:"Альпика",run:"11 трасс · 12,9 км (5,6 км со светом)",st:"Старт: ул. Олимпийская, 24 (напротив ж/д вокзала) · парковка и прокат",ts:[["Долина",550,6.2,13.6,8.1,0,1,"база"],["Средний цирк",1500,1.5,8.6,9.4,2800,0,"красные · 17–22°"],["Приют ветров",2256,-2.0,0.8,10.7,1850,0,"крутой · 22–28°"]]},
+  kp:{t:"Курорт Красная Поляна",run:"4 яруса: 540 → 960 → 1 460 → 2 200 м",st:"Старт: Поляна 540 · парковка и нижняя гондола вверх",ts:[["Поляна 540",540,6.2,13.6,8.1,0,1,"база"],["Поляна 960",960,3.5,10.9,8.1,2300,1,"плато · 8–12°"],["Поляна 1460",1460,2.4,8.2,10.3,1900,0,"красные · 14–19°"],["Поляна 2200",2200,-1.3,2.0,10.7,1950,0,"цирки · 20–27°"]]}
+};
+var rk="rosa",el="heat";
+var bx=document.getElementById("mg-altitude-ritual");
+var ti=document.getElementById("mg-elev-title");
+var sv=document.getElementById("mg-slope-svg");
+var rg=document.getElementById("mg-elev-range");
+var ro=document.getElementById("mg-elev-readout");
+var sc=document.getElementById("mg-start-card");
+var bd=document.getElementById("mg-slope-bands");
+var nt=document.getElementById("mg-el-note");
+function deg(x,y){return Math.atan2(Math.max(0,y[1]-x[1]),Math.max(200,y[5]||1500))*180/Math.PI;}
+function draw(){
+  var rs=D[rk],ts=rs.ts,lo=ts[0][1],hi=ts[ts.length-1][1],sp=Math.max(1,hi-lo),h=+rg.value;
+  var ps=[],step=590/ts.length;
+  for(var i=0;i<ts.length;i++){
+    var xs=44+i*step,xe=ts[i][6]?xs+step*0.42:xs+step*0.14;
+    ps.push({t:ts[i],xs:xs,xe:i===ts.length-1?634:xe,y:170-((ts[i][1]-lo)/sp)*140});
+  }
+  var dp="M "+ps[0].xs+" "+ps[0].y;
+  for(var j=0;j<ps.length;j++){dp+=" L "+ps[j].xe+" "+ps[j].y;if(j<ps.length-1)dp+=" L "+ps[j+1].xs+" "+ps[j+1].y;}
+  var g='<path d="'+dp+' L 634 170 L 44 170 Z" fill="#6ec1e4" fill-opacity="0.32"/><path d="'+dp+'" fill="none" stroke="#eef1ec" stroke-width="2.2"/>';
+  ps.forEach(function(q){g+='<circle cx="'+q.xs+'" cy="'+q.y+'" r="4" fill="#c9a66b"/><text x="'+q.xs+'" y="'+(q.y-8)+'" fill="#eef1ec" font-size="10">'+q.t[1]+' м</text>';});
+  sv.innerHTML=g;
+  ro.textContent=rs.t+" · "+h+" м";
+  sc.textContent=rs.run+" · "+rs.st;
+  bd.innerHTML=ts.slice(1).map(function(z,idx){return '<div style="padding:6px;background:#101612;border-radius:8px;">'+ts[idx][1]+'→'+z[1]+' м (~'+z[5]+' м) · ~'+deg(ts[idx],z).toFixed(1)+'° · '+z[7]+'</div>';}).join("");
+  var ic=el==="ice";
+  bx.style.borderColor=nt.style.color=ic?"#9cc4ab":"#c9a66b";
+  bx.querySelectorAll("[data-mg-el]").forEach(function(bt){var on=bt.dataset.mgEl===el,ac=bt.dataset.mgEl==="ice"?"#9cc4ab":"#c9a66b";bt.style.background=on?ac:"#101612";bt.style.color=on?"#141815":ac;});
+  nt.textContent=ic?"Ледяной рекавери · 08:30–16:00 · 60 мин (без парной) · купель 4–10 °C.":"Баня на дровах: «Тёплый лес» (3 ч) — 10 000 ₽ · «Апре-ски в саду» [ХИТ] — 13 500 ₽ · «Ритуал перезагрузки» (4 ч) — 23 000 ₽.";
+}
+function sync(nr){if(!D[nr])return;rk=nr;var ts=D[rk].ts;rg.min=ts[0][1];rg.max=ts[ts.length-1][1];rg.value=ts[1][1];ti.textContent="Профиль склона · "+D[rk].t+" · "+rg.min+" → "+rg.max+" м";draw();}
+bx.querySelectorAll("[data-mg-el]").forEach(function(x){x.onclick=function(){el=x.dataset.mgEl;draw();};});
+rg.oninput=draw;
+document.addEventListener("click",function(ev){var bt=ev.target&&ev.target.closest?ev.target.closest("[data-rk]"):null;if(bt)sync(bt.dataset.rk);},true);
+sync("rosa");
+})();
+</script>
 <section id="mg-quick-book" style="max-width:760px;margin:24px auto 40px;padding:18px;border:1px solid #c9a66b;border-radius:14px;background:#161e19;color:#eef1ec;font:14px/1.5 system-ui,-apple-system,sans-serif;">
   <h3 style="margin:0 0 8px;font-size:17px;">Заявка консьержу · Эсто-Садок</h3>
   <form id="mg-book-form" style="display:grid;gap:10px;">
@@ -586,22 +659,163 @@ renderSec();
 (function(){
   var f = document.getElementById("mg-book-form");
   if (!f) return;
+  var st = document.getElementById("mg-book-status");
+  var logBox = document.createElement("div");
+  f.appendChild(logBox);
+  function draw() {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem("mg_demo_requests") || "[]"); } catch (_) {}
+    logBox.innerHTML = "";
+    list.slice(0, 5).forEach(function(item){
+      var pre = document.createElement("pre");
+      pre.style.cssText = "margin:6px 0 0;padding:10px;border-radius:10px;background:#101612;border:1px solid #35463c;white-space:pre-wrap;font-size:12.5px;";
+      pre.textContent = item;
+      logBox.appendChild(pre);
+    });
+  }
   f.addEventListener("submit", function(e){
     e.preventDefault();
-    var info = (document.getElementById("mg-guest-info").value || "").trim();
-    var live = (document.getElementById("mg-live-text") || {}).textContent || "";
-    var msg = "Заявка в Magic Garden (Эсто-Садок)" + (info ? "\nГость: " + info : "") + (live ? "\nСрез: " + live : "");
-    var st = document.getElementById("mg-book-status");
+    var info = ((document.getElementById("mg-guest-info") || {}).value || "").trim();
+    var plan = ((document.getElementById("mg-share-txt") || {}).textContent || "").trim();
+    var elev = ((document.getElementById("mg-elev-readout") || {}).textContent || "").trim();
+    var ritual = ((document.getElementById("mg-el-note") || {}).textContent || "").trim();
+    var live = ((document.getElementById("mg-live-text") || {}).textContent || "").trim();
+    var NL = String.fromCharCode(10);
+    var parts = ["Заявка в Magic Garden · " + new Date().toLocaleString("ru-RU")];
+    if (info) parts.push("Гость: " + info);
+    if (elev) parts.push("Гора и высота: " + elev);
+    if (ritual) parts.push("Формат: " + ritual);
+    if (plan) parts.push("Сценарий: " + plan);
+    if (live) parts.push("Срез: " + live);
+    var msg = parts.join(NL);
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem("mg_demo_requests") || "[]"); } catch (_) {}
+    list.unshift(msg);
+    try { localStorage.setItem("mg_demo_requests", JSON.stringify(list.slice(0, 20))); } catch (_) {}
+    if (st) st.textContent = "Заявка сохранена локально (без отправки в сеть):";
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(msg).then(function(){
-        st.textContent = "Текст заявки скопирован — отправьте его администратору удобным способом.";
-      }).catch(function(){
-        st.textContent = msg;
-      });
-    } else {
-      st.textContent = msg;
+      navigator.clipboard.writeText(msg).catch(function(){});
     }
+    draw();
   });
+  draw();
+})();
+</script>
+<script id="mg-altitude-ritual-restore4">
+(function () {
+  var P = {
+    rosa: { name: "Роза Хутор", min: 560, max: 2320, tiers: [
+      [560, "Роза Долина", 1.5, 3], [1100, "Олимпийская деревня", -2.0, 5],
+      [1600, "Беседка 1600", -5.5, 8], [2320, "Роза Пик", -10.5, 14]
+    ]},
+    gazprom: { name: "Газпром Поляна", min: 540, max: 2256, tiers: [
+      [540, "Лаура низ", 1.8, 2], [1440, "Плато Псехако", -3.5, 4],
+      [1660, "Пихтовый приют", -5.0, 6], [2256, "Альпика верх", -9.5, 12]
+    ]},
+    alpika: { name: "Альпика", min: 540, max: 2256, tiers: [
+      [540, "Нижняя станция", 1.8, 3], [1100, "Приют Ветров", -2.2, 6],
+      [1500, "Средняя полка", -4.8, 9], [2256, "Гребень 2256", -9.8, 13]
+    ]},
+    kp: { name: "Красная Поляна", min: 540, max: 2375, tiers: [
+      [540, "Поляна 540", 2.0, 2], [960, "Поляна 960", -1.0, 4],
+      [1460, "Реликтовый лес", -4.2, 7], [2200, "Цирк-2", -9.0, 12]
+    ]}
+  };
+
+  function keyNow() {
+    var el = document.querySelector("#mg-all-resorts [data-rk].is-active, #mg-all-resorts [data-rk][aria-selected='true'], #mg-all-resorts [data-rk].active");
+    if (el && P[el.getAttribute("data-rk")]) return el.getAttribute("data-rk");
+    var tx = ((document.getElementById("mg-elev-readout") || {}).textContent || "").toLowerCase();
+    if (tx.indexOf("газпром") >= 0 || tx.indexOf("псехако") >= 0) return "gazprom";
+    if (tx.indexOf("альпик") >= 0) return "alpika";
+    if (tx.indexOf("красная поляна") >= 0 || tx.indexOf("960") >= 0) return "kp";
+    return "rosa";
+  }
+
+  function calc(tiers, e) {
+    var near = tiers[0];
+    tiers.forEach(function (t) { if (Math.abs(t[0] - e) < Math.abs(near[0] - e)) near = t; });
+    if (e <= tiers[0][0]) return { t: tiers[0][2], w: tiers[0][3], label: tiers[0][1] };
+    var last = tiers[tiers.length - 1];
+    if (e >= last[0]) return { t: last[2], w: last[3], label: last[1] };
+    for (var i = 0; i < tiers.length - 1; i++) {
+      var a = tiers[i], b = tiers[i + 1];
+      if (e >= a[0] && e <= b[0]) {
+        var k = (e - a[0]) / (b[0] - a[0]);
+        return { t: a[2] + (b[2] - a[2]) * k, w: a[3] + (b[3] - a[3]) * k, label: near[1] };
+      }
+    }
+    return { t: near[2], w: near[3], label: near[1] };
+  }
+
+  function sync(forced) {
+    var box = document.getElementById("mg-altitude-ritual");
+    if (!box) return;
+    var p = P[forced && P[forced] ? forced : keyNow()];
+    var inp = box.querySelector("input[type='range']");
+    var elev = inp ? Number(inp.value) : p.tiers[1][0];
+    if (!isFinite(elev) || elev < p.min || elev > p.max) elev = p.tiers[1][0];
+
+    var c = calc(p.tiers, elev);
+    var temp = Math.round(c.t * 10) / 10;
+    var tStr = (temp > 0 ? "+" : "") + temp.toFixed(1).replace(".0", "") + "°C";
+    var ro = document.getElementById("mg-elev-readout");
+    if (ro) ro.textContent = p.name + " · " + Math.round(elev) + " м · " + c.label + " · " + tStr + " · ветер " + Math.round(c.w) + " м/с";
+
+    var svg = box.querySelector("svg");
+    if (!svg) return;
+    var vb = (svg.getAttribute("viewBox") || "0 0 360 120").split(/\s+/).map(Number);
+    var W = vb[2] || 360, H = vb[3] || 120, px = 26, ty = 22, by = H - 28;
+    var xOf = function (e) { return px + ((e - p.min) / (p.max - p.min)) * (W - px * 2); };
+    var yOf = function (e) { return by - ((e - p.min) / (p.max - p.min)) * (by - ty); };
+
+    var g = svg.querySelector("#mg-tier-labels-layer");
+    if (!g) {
+      g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("id", "mg-tier-labels-layer");
+      svg.appendChild(g);
+    }
+    g.innerHTML = "";
+    p.tiers.forEach(function (tr, i) {
+      var tx = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      tx.setAttribute("x", xOf(tr[0]).toFixed(1));
+      tx.setAttribute("y", (yOf(tr[0]) - 9).toFixed(1));
+      tx.setAttribute("fill", "#d8e6dc");
+      tx.setAttribute("font-size", "8.5");
+      tx.setAttribute("text-anchor", i === 0 ? "start" : (i === p.tiers.length - 1 ? "end" : "middle"));
+      tx.textContent = tr[1];
+      g.appendChild(tx);
+    });
+
+    var dot = svg.querySelector("#mg-slider-dot");
+    if (!dot) {
+      dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      dot.setAttribute("id", "mg-slider-dot");
+      dot.setAttribute("r", "5.5");
+      dot.setAttribute("fill", "#f4c97a");
+      dot.setAttribute("stroke", "#101612");
+      dot.setAttribute("stroke-width", "2");
+      svg.appendChild(dot);
+    }
+    dot.setAttribute("cx", xOf(elev).toFixed(1));
+    dot.setAttribute("cy", yOf(elev).toFixed(1));
+  }
+
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.closest && e.target.closest("#mg-altitude-ritual")) sync();
+  }, true);
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest && e.target.closest("[data-rk]");
+    if (b) setTimeout(function () { sync(b.getAttribute("data-rk")); }, 30);
+  }, true);
+  var all = document.getElementById("mg-all-resorts");
+  if (all && window.MutationObserver) {
+    new MutationObserver(function () { sync(); }).observe(all, {
+      subtree: true, attributes: true, attributeFilter: ["class", "aria-selected", "data-rk"]
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { sync(); });
+  else sync();
 })();
 </script>
 </body>
