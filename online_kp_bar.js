@@ -87,7 +87,8 @@
     var rowsHtml = order.map(function (gName) {
       var items = groups[gName].map(function (z) {
         var hasQ = fresh && z.quote && String(z.quote).trim();
-        var st = hasQ ? z.status : "этого я не знаю";
+        var isSched = hasQ && (String(z.id).indexOf("rh_") === 0 || String(z.id).indexOf("gp_") === 0);
+        var st = hasQ ? (isSched ? "по расписанию" : z.status) : "этого я не знаю";
         var qText = hasQ
           ? esc(z.quote)
           : "этого я не знаю — нужна дословная официальная строка.";
