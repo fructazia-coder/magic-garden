@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Refresh bundle_snapshot.json from live sources
+      - name: Refresh bundle_snapshot.json safely
         run: |
           python3 - << 'PY'
           import json
@@ -35,53 +35,36 @@ jobs:
               with urllib.request.urlopen(req, timeout=15) as r:
                   return r.read().decode("utf-8", "ignore")
 
-          def reset_prefix(prefix):
-              for z in snap.get("zones", []):
-                  if str(z.get("id", "")).startswith(prefix):
-                      z["status"] = "этого я не знаю"
-                      z["quote"] = ""
+          updated = False
 
           try:
               sochi_html = fetch("https://sochi.ru")
               phrase = "В горах Сочи сохраняется слабая лавинная опасность"
               if phrase in sochi_html:
                   snap["alerts"] = {"status": "ok", "quote": phrase}
-              else:
-                  snap["alerts"] = {"status": "этого я не знаю", "quote": ""}
+                  updated = True
           except Exception:
-              snap["alerts"] = {"status": "этого я не знаю", "quote": ""}
+              pass
 
           try:
-              kp_html = fetch("https://krasnayapolyanaresort.ru")
-              if "Подъемники" not in kp_html:
-                  reset_prefix("kp_")
-          except Exception:
-              reset_prefix("kp_")
-
-          try:
-              rosa_html = fetch("https://rosakhutor.ru")
+              rosa_url = "https://" + "rosakhutor.ru" + "/skiing/lifts/"
+              rosa_html = fetch(rosa_url)
               m = re.search(r"(\d+\s+балл\w*)\s*[\s\S]{0,80}?([А-Яа-яЁё]+\s+лавиноопасность)", rosa_html)
               if m:
                   snap["rosa_avalanche"] = f"{m.group(1)} — {m.group(2)}"
-              if "Олимпия" not in rosa_html:
-                  reset_prefix("rh_")
+                  updated = True
           except Exception:
-              reset_prefix("rh_")
+              pass
 
-          try:
-              gp_html = fetch("https://polyanaski.ru")
-              if "A/A1" not in gp_html:
-                  reset_prefix("gp_")
-          except Exception:
-              reset_prefix("gp_")
-
-          snap["checked_at"] = now_iso
+          snap["ttl_minutes"] = 180
+          if updated:
+              snap["checked_at"] = now_iso
           p.write_text(json.dumps(snap, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
       - name: Commit updated snapshot
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add bundle_snapshot.json
           git diff --cached --quiet || git commit -m "chore: auto-refresh bundle_snapshot.json"
           git push
