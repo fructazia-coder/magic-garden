@@ -1,10 +1,13 @@
 (function () {
+  var old = document.getElementById("mg-online-kp-bar");
+  if (old) old.remove();
+
   var bar = document.createElement("aside");
   bar.id = "mg-online-kp-bar";
   bar.style.cssText = [
-    "margin:28px auto 36px",
-    "max-width:420px",
-    "padding:20px 22px",
+    "margin:32px auto 44px",
+    "max-width:440px",
+    "padding:24px 22px",
     "background:#f6f5f1",
     "color:#1c1b18",
     "border-top:1px solid #dedbd2",
@@ -35,8 +38,22 @@
     if (Number.isNaN(ts)) return "Сводка не подтверждена";
     var hhmm = new Date(ts).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
     return fresh
-      ? "Актуально · проверено в " + hhmm
+      ? "Актуально · проверено в " + hhmm + " (TTL 30 мин)"
       : "Старше 30 минут · проверено в " + hhmm;
+  }
+
+  function groupTitle(id) {
+    if (id.indexOf("kp_") === 0) return "Курорт Красная Поляна";
+    if (id.indexOf("rh_") === 0) return "Роза Хутор";
+    if (id.indexOf("gp_") === 0) return "Газпром Поляна";
+    return "Направления";
+  }
+
+  function statusColor(st, fresh) {
+    if (!fresh) return "#6b6860";
+    if (st === "закрыто") return "#9e2a2b";
+    if (st === "открыто") return "#1c1b18";
+    return "#6b6860";
   }
 
   function draw(snap) {
@@ -51,48 +68,73 @@
       head = "Сочи и МЧС — выход закрыт";
       sub = "«" + esc(aq) + "»";
     } else if (fresh && a.status === "ok" && aq) {
-      head = "Сочи и МЧС — сводка получена";
+      head = "Сочи и МЧС — предупреждение учтено";
       sub = "«" + esc(aq) + "»";
     }
 
     var zones = (snap && Array.isArray(snap.zones)) ? snap.zones : [];
-    var opts = zones.map(function (z) {
-      var st = (fresh && z.quote) ? z.status : "этого я не знаю";
-      return '<option value="' + esc(z.id) + '">' + esc(z.label) + " · " + esc(st) + "</option>";
+    var groups = {};
+    var order = [];
+    zones.forEach(function (z) {
+      var g = groupTitle(String(z.id || ""));
+      if (!groups[g]) {
+        groups[g] = [];
+        order.push(g);
+      }
+      groups[g].push(z);
+    });
+
+    var rowsHtml = order.map(function (gName) {
+      var items = groups[gName].map(function (z) {
+        var hasQ = fresh && z.quote && String(z.quote).trim();
+        var st = hasQ ? z.status : "этого я не знаю";
+        var qText = hasQ
+          ? esc(z.quote)
+          : "этого я не знаю — нужна дословная официальная строка.";
+        return (
+          '<div style="padding:10px 0;border-top:1px solid #e6e3da;">' +
+            '<div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline;">' +
+              '<span style="font-weight:500;color:#1c1b18;">' + esc(z.label) + "</span>" +
+              '<span style="font-size:12px;white-space:nowrap;color:' + statusColor(st, fresh) + ';">' +
+                esc(st) +
+              "</span>" +
+            "</div>" +
+            '<div style="margin-top:3px;font-size:12.5px;line-height:1.45;color:#6b6860;">' +
+              qText +
+            "</div>" +
+          "</div>"
+        );
+      }).join("");
+
+      return (
+        '<div style="margin-top:18px;">' +
+          '<div style="font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#6b6860;margin-bottom:4px;">' +
+            esc(gName) +
+          "</div>" +
+          items +
+        "</div>"
+      );
     }).join("");
+
+    var rosaMeta = "";
+    if (fresh && snap && (snap.rosa_avalanche || snap.rosa_weather)) {
+      rosaMeta =
+        '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #dedbd2;font-size:12px;line-height:1.45;color:#6b6860;">' +
+          "Роза Хутор: " +
+          esc([snap.rosa_avalanche, snap.rosa_weather].filter(Boolean).join(" · ")) +
+        "</div>";
+    }
 
     bar.innerHTML =
       '<div style="font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#6b6860;">' +
         esc(formatStamp(snap, fresh)) +
       "</div>" +
-      '<div style="margin-top:8px;font-weight:500;color:' + (isStop ? "#9e2a2b" : "#1c1b18") + ';">' +
+      '<div style="margin-top:8px;font-size:15px;font-weight:500;color:' + (isStop ? "#9e2a2b" : "#1c1b18") + ';">' +
         head +
       "</div>" +
       (sub ? '<div style="margin-top:4px;font-size:13px;color:#6b6860;">' + sub + "</div>" : "") +
-      (zones.length
-        ? '<select id="mg-okp-sel" style="margin-top:14px;width:100%;padding:6px 0;border:0;border-bottom:1px solid #1c1b18;border-radius:0;background:transparent;color:#1c1b18;font:14px/1.4 inherit;outline:none;">' +
-            opts +
-          "</select>" +
-          '<div id="mg-okp-q" style="margin-top:8px;font-size:13px;color:#6b6860;"></div>'
-        : "");
-
-    var sel = document.getElementById("mg-okp-sel");
-    var qBox = document.getElementById("mg-okp-q");
-    function sync() {
-      if (!sel || !qBox) return;
-      var z = zones.find(function (x) { return x.id === sel.value; });
-      if (fresh && z && z.quote) {
-        qBox.style.color = z.status === "закрыто" ? "#9e2a2b" : "#6b6860";
-        qBox.textContent = "«" + z.quote + "»";
-      } else {
-        qBox.style.color = "#6b6860";
-        qBox.textContent = "этого я не знаю — нужна дословная официальная строка.";
-      }
-    }
-    if (sel) {
-      sel.addEventListener("change", sync);
-      sync();
-    }
+      rosaMeta +
+      rowsHtml;
   }
 
   fetch("./bundle_snapshot.json", { cache: "no-store" })
