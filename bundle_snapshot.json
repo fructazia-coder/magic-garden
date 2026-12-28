@@ -1,14 +1,10 @@
 {
   "resort": "esto_sadok_all",
-  "checked_at": "2026-12-28T09:47:36+03:00",
+  "checked_at": "2026-12-28T12:17:54+03:00",
   "ttl_minutes": 30,
   "alerts": {
     "status": "этого я не знаю",
-    "quote": "",
-    "sources": [
-      "https://sochi.ru",
-      "https://mchs.gov.ru"
-    ]
+    "quote": ""
   },
   "zones": [
     {
