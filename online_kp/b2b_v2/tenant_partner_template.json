@@ -1,0 +1,1 @@
+{"tenant_id":"partner-slug","brand_name":"Partner Name","partner_role":"hotel_or_guide_or_spa","bot_username":"partner_bot","address":"Указать единый адрес площадки","timezone":"Europe/Moscow","snapshot_max_age_min":60,"elevation_primary_m":1600,"elevation_fallback_m":1660,"keep_sector_on_free_ok":true,"min_events_for_rerank":30,"qr_tags":["gate","lobby","spa","skiservice"]}

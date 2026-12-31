@@ -1,0 +1,6 @@
+[Unit]
+Description=Magic Garden log rotation (ul. Beryozovaya, 58)
+
+[Service]
+Type=oneshot
+ExecStart=/home/elina/les/bots/magic-garden-v2/rotate_logs_v2.sh

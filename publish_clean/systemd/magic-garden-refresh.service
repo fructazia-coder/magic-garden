@@ -1,0 +1,7 @@
+[Unit]
+Description=Magic Garden snapshot freshness refresh (ul. Beryozovaya, 58)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/elina/les/bots/magic-garden-v2
+ExecStart=/home/elina/les/bots/magic-garden-v2/.venv/bin/python /home/elina/les/bots/magic-garden-v2/refresh_snapshot_v2.py

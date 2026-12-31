@@ -1,0 +1,15 @@
+[Unit]
+Description=Magic Garden Telegram Bot v2 (Esto-Sadok, ul. Beryozovaya, 58)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/elina/les/bots/magic-garden-v2
+ExecStart=/home/elina/les/bots/magic-garden-v2/.venv/bin/python /home/elina/les/bots/magic-garden-v2/bot_tg.py
+Restart=always
+RestartSec=5
+Environment=TZ=Europe/Moscow
+
+[Install]
+WantedBy=default.target
